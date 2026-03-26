@@ -40,6 +40,11 @@ public class ProductController {
 		return ResponseEntity.ok(productService.getById(id));
 	}
 
+	@GetMapping("/products/category/{categoryId}")
+	public ResponseEntity<List<Product>> getByCategory(@PathVariable String categoryId) {
+		return ResponseEntity.ok(productService.getByCategory(categoryId));
+	}
+
 	@PostMapping("/admin/upload")
 	public ResponseEntity<String> uploadFile(@RequestParam("file") MultipartFile file) throws IOException {
 		String fileUrl = fileUploadService.uploadFile(file);

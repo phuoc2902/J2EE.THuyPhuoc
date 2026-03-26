@@ -24,6 +24,10 @@ public class ProductService {
 				.orElseThrow(() -> new ResourceNotFoundException("Product not found: " + id));
 	}
 
+	public List<Product> getByCategory(String categoryId) {
+		return productRepository.findByCategory(categoryId);
+	}
+
 	public Product create(ProductRequest request) {
 		Product product = Product.builder()
 				.name(request.getName())

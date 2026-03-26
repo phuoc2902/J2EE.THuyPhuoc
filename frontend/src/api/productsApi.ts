@@ -32,3 +32,8 @@ export async function deleteProductAdmin(id: string): Promise<void> {
   await axiosInstance.delete(`/admin/products/${id}`)
 }
 
+export async function getProductsByCategory(categoryId: string): Promise<Product[]> {
+  const res = await axiosInstance.get(`/products/category/${categoryId}`)
+  return res.data as Product[]
+}
+
