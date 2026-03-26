@@ -11,6 +11,11 @@ spring:
       max-file-size: 10MB
       max-request-size: 10MB
 
+logging:
+  level:
+    PKT.J2EE.service.GeminiService: DEBUG
+    root: INFO
+
 pkt:
   jwt:
     # Nhanh cho local. Trước khi deploy, hãy thay bằng secret đủ dài và an toàn.
@@ -18,3 +23,8 @@ pkt:
     expiration-ms: 3600000
   upload:
     dir: "uploads/"
+
+gemini:
+  api:
+    # Lấy API key từ: https://aistudio.google.com/app/apikeys
+    key: "AIzaSyAikENPxMptDpnU558b1xxNiwf0zJd0vZs"

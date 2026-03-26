@@ -3,6 +3,7 @@ import { RequireAdmin } from './routes/RequireAdmin'
 import { RequireAuth } from './routes/RequireAuth'
 
 import { Navbar } from './components/Navbar'
+import { ChatBot } from './components/ChatBot'
 
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
@@ -37,6 +38,9 @@ export default function App() {
           </Route>
         </Routes>
       </div>
+      
+      {/* AI Chat Bot */}
+      <ChatBot />
     </div>
   )
 }
