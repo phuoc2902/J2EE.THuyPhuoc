@@ -1,11 +1,12 @@
 import type { Product } from '../types'
+import { getFullImageUrl } from '../api/imageUrl'
 
 export function ProductCard({ product, onAddToCart }: { product: Product; onAddToCart: () => void }) {
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
       {product.imageUrl ? (
         <img
-          src={product.imageUrl}
+          src={getFullImageUrl(product.imageUrl)}
           alt={product.name}
           className="h-40 w-full rounded-lg object-cover"
         />

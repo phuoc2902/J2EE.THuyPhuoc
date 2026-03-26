@@ -9,6 +9,7 @@ import {
 import { getAllCategories, createCategory } from '../../api/categoriesApi'
 import { uploadImage } from '../../api/uploadApi'
 import { getErrorMessage } from '../../api/getErrorMessage'
+import { getFullImageUrl } from '../../api/imageUrl'
 import type { Product, Category } from '../../types'
 
 export function AdminProductsPage() {
@@ -200,7 +201,7 @@ export function AdminProductsPage() {
               {uploading && <span className="text-sm text-blue-600">Đang tải ảnh lên...</span>}
               {imagePreview && (
                 <div className="mt-2">
-                  <img src={imagePreview} alt="Preview" className="h-32 w-32 rounded-lg object-cover" />
+                  <img src={getFullImageUrl(imagePreview)} alt="Preview" className="h-32 w-32 rounded-lg object-cover" />
                 </div>
               )}
             </label>

@@ -10,6 +10,9 @@ spring:
     multipart:
       max-file-size: 10MB
       max-request-size: 10MB
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
 
 logging:
   level:
@@ -27,4 +30,5 @@ pkt:
 gemini:
   api:
     # Lấy API key từ: https://aistudio.google.com/app/apikeys
-    key: "AIzaSyCtAp08Z5b0XBOymLc3JwCyJkItFptDxBI"
+    key: "AIzaSyCohp-POv84WL9xW_NQ1fEIvtPMz46J-zw"
+    

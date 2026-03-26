@@ -1,5 +1,6 @@
 import type { Product } from '../types'
 import type { CartItem } from '../store/CartContext'
+import { getFullImageUrl } from '../api/imageUrl'
 
 export function CartItemRow({
   product,
@@ -19,7 +20,7 @@ export function CartItemRow({
       <div className="flex items-center gap-3">
         {product?.imageUrl ? (
           <img
-            src={product.imageUrl}
+            src={getFullImageUrl(product.imageUrl)}
             alt={product.name}
             className="h-16 w-16 rounded-lg object-cover"
           />

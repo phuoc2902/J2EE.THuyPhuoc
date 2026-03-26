@@ -422,9 +422,11 @@ public class GeminiService {
 	/**
 	 * Represents an error response from Gemini API
 	 */
+	@JsonIgnoreProperties(ignoreUnknown = true)
 	public static class GeminiError {
 		public Integer code;  // Changed from int to Integer to allow null comparison
 		public String message;
+		public String status;
 	}
 
 	/**
