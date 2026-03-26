@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: J2EE
+  data:
+    mongodb:
+      host: localhost
+      port: 27017
+      database: pkt_store
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+pkt:
+  jwt:
+    # Nhanh cho local. Trước khi deploy, hãy thay bằng secret đủ dài và an toàn.
+    secret: "change-me-to-a-very-long-secret-change-me-to-a-very-long-secret"
+    expiration-ms: 3600000
+  upload:
+    dir: "uploads/"
