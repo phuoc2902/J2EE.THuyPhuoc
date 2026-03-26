@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { sendChatMessage } from '../api/chatApi'
+import { sendChatMessage, createChatOrder } from '../api/chatApi'
 
 interface Message {
   id: string
@@ -13,6 +13,15 @@ export function ChatBot() {
   const [messages, setMessages] = useState<Message[]>([])
   const [inputValue, setInputValue] = useState('')
   const [isLoading, setIsLoading] = useState(false)
+  const [isSubmittingOrder, setIsSubmittingOrder] = useState(false)
+  const [showOrderForm, setShowOrderForm] = useState(false)
+  const [orderForm, setOrderForm] = useState({
+    customerName: '',
+    phone: '',
+    address: '',
+    productId: '',
+    quantity: 1,
+  })
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const scrollToBottom = () => {
@@ -23,10 +32,55 @@ export function ChatBot() {
     scrollToBottom()
   }, [messages])
 
+  const handleOrderFormChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = e.target
+    setOrderForm((prev) => ({
+      ...prev,
+      [name]: name === 'quantity' ? parseInt(value) || 1 : value,
+    }))
+  }
+
+  const handleSubmitOrderForm = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setIsSubmittingOrder(true)
+    try {
+      const result = await createChatOrder({
+        customerName: orderForm.customerName,
+        phone: orderForm.phone,
+        address: orderForm.address,
+        items: [
+          {
+            productId: orderForm.productId,
+            quantity: orderForm.quantity,
+          },
+        ],
+      })
+
+      const confirmMessage: Message = {
+        id: Date.now().toString(),
+        type: 'ai',
+        text: result.response,
+        timestamp: new Date(),
+      }
+      setMessages((prev) => [...prev, confirmMessage])
+      setShowOrderForm(false)
+      setOrderForm({
+        customerName: '',
+        phone: '',
+        address: '',
+        productId: '',
+        quantity: 1,
+      })
+    } catch (error) {
+      alert('Lỗi tạo đơn hàng: ' + (error as Error).message)
+    } finally {
+      setIsSubmittingOrder(false)
+    }
+  }
+
   const handleSend = async () => {
     if (!inputValue.trim()) return
 
-    // Add user message
     const userMessage: Message = {
       id: Date.now().toString(),
       type: 'user',
@@ -40,6 +94,7 @@ export function ChatBot() {
 
     try {
       const response = await sendChatMessage(inputValue)
+
       const aiMessage: Message = {
         id: (Date.now() + 1).toString(),
         type: 'ai',
@@ -94,19 +149,19 @@ export function ChatBot() {
 
       {/* Chat Window */}
       {isOpen && (
-        <div className="fixed bottom-6 right-6 z-50 flex h-96 w-80 flex-col rounded-lg bg-white shadow-2xl">
+        <div className="fixed bottom-6 right-6 z-50 flex h-[600px] w-[600px] flex-col rounded-lg bg-white shadow-2xl">
           {/* Header */}
-          <div className="flex items-center justify-between bg-purple-600 px-4 py-3 text-white rounded-t-lg">
+          <div className="flex items-center justify-between bg-purple-600 px-5 py-4 text-white rounded-t-lg">
             <div className="flex items-center gap-2">
-              <div className="h-2 w-2 rounded-full bg-green-400"></div>
-              <span className="font-semibold">PKT AI Advisor</span>
+              <div className="h-3 w-3 rounded-full bg-green-400"></div>
+              <span className="font-semibold text-lg">PKT AI Advisor</span>
             </div>
             <button
               onClick={() => setIsOpen(false)}
               className="hover:bg-purple-700 rounded p-1 transition"
             >
               <svg
-                className="h-5 w-5"
+                className="h-6 w-6"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -122,45 +177,45 @@ export function ChatBot() {
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto bg-gray-50 p-4 space-y-3">
+          <div className="flex-1 overflow-y-auto bg-gray-50 p-5 space-y-4">
             {messages.length === 0 && (
               <div className="flex h-full items-center justify-center text-center">
                 <div className="text-sm text-gray-500">
-                  <p className="mb-2 text-lg font-semibold text-gray-700">Xin chào! 👋</p>
-                  <p>Tôi là trợ lý AI của PKT Store.</p>
-                  <p>Hãy hỏi tôi về sản phẩm của chúng tôi!</p>
+                  <p className="mb-3 text-2xl font-semibold text-gray-700">Xin chào! 👋</p>
+                  <p className="text-base">Tôi là trợ lý AI của PKT Store.</p>
+                  <p className="text-base">Hãy hỏi tôi về sản phẩm của chúng tôi!</p>
                 </div>
               </div>
             )}
 
             {messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}
-              >
-                <div
-                  className={`max-w-xs rounded-lg px-3 py-2 text-sm ${
-                    msg.type === 'user'
-                      ? 'bg-purple-600 text-white'
-                      : 'bg-white text-gray-800 border border-gray-200'
-                  }`}
-                >
-                  <p className="whitespace-pre-wrap break-words">{msg.text}</p>
+              <div key={msg.id}>
+                {/* Normal Message */}
+                <div className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  <div
+                    className={`max-w-md rounded-lg px-4 py-3 text-base ${
+                      msg.type === 'user'
+                        ? 'bg-purple-600 text-white'
+                        : 'bg-white text-gray-800 border border-gray-200'
+                    }`}
+                  >
+                    <p className="whitespace-pre-wrap break-words">{msg.text}</p>
+                  </div>
                 </div>
               </div>
             ))}
 
             {isLoading && (
               <div className="flex justify-start">
-                <div className="rounded-lg bg-white px-3 py-2 text-sm border border-gray-200">
+                <div className="rounded-lg bg-white px-4 py-3 text-base border border-gray-200">
                   <div className="flex gap-1">
-                    <div className="h-2 w-2 animate-bounce rounded-full bg-purple-600"></div>
+                    <div className="h-3 w-3 animate-bounce rounded-full bg-purple-600"></div>
                     <div
-                      className="h-2 w-2 animate-bounce rounded-full bg-purple-600"
+                      className="h-3 w-3 animate-bounce rounded-full bg-purple-600"
                       style={{ animationDelay: '0.1s' }}
                     ></div>
                     <div
-                      className="h-2 w-2 animate-bounce rounded-full bg-purple-600"
+                      className="h-3 w-3 animate-bounce rounded-full bg-purple-600"
                       style={{ animationDelay: '0.2s' }}
                     ></div>
                   </div>
@@ -172,7 +227,7 @@ export function ChatBot() {
           </div>
 
           {/* Input */}
-          <div className="border-t border-gray-200 bg-white p-3 rounded-b-lg">
+          <div className="border-t border-gray-200 bg-white p-4 rounded-b-lg">
             <div className="flex gap-2">
               <input
                 type="text"
@@ -180,16 +235,16 @@ export function ChatBot() {
                 onChange={(e) => setInputValue(e.target.value)}
                 onKeyPress={handleKeyPress}
                 placeholder="Nhập câu hỏi..."
-                className="flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-600"
+                className="flex-1 rounded-lg border border-gray-300 px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-purple-600"
                 disabled={isLoading}
               />
               <button
                 onClick={handleSend}
                 disabled={isLoading || !inputValue.trim()}
-                className="rounded-lg bg-purple-600 px-4 py-2 text-sm font-semibold text-white hover:bg-purple-700 disabled:opacity-50 transition"
+                className="rounded-lg bg-purple-600 px-5 py-3 text-base font-semibold text-white hover:bg-purple-700 disabled:opacity-50 transition"
               >
                 <svg
-                  className="h-4 w-4"
+                  className="h-5 w-5"
                   fill="currentColor"
                   viewBox="0 0 24 24"
                 >
@@ -200,6 +255,84 @@ export function ChatBot() {
           </div>
         </div>
       )}
+
+      {/* Order Form Modal */}
+      {showOrderForm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="w-96 rounded-lg bg-white p-6 shadow-lg">
+            <h2 className="mb-4 text-xl font-bold text-gray-800">Đặt hàng</h2>
+            
+            <form onSubmit={handleSubmitOrderForm} className="space-y-3">
+              <input
+                type="text"
+                name="customerName"
+                placeholder="Tên khách hàng"
+                value={orderForm.customerName}
+                onChange={handleOrderFormChange}
+                className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-600"
+                required
+              />
+              <input
+                type="tel"
+                name="phone"
+                placeholder="Số điện thoại"
+                value={orderForm.phone}
+                onChange={handleOrderFormChange}
+                className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-600"
+                required
+              />
+              <input
+                type="text"
+                name="address"
+                placeholder="Địa chỉ giao hàng"
+                value={orderForm.address}
+                onChange={handleOrderFormChange}
+                className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-600"
+                required
+              />
+              <input
+                type="text"
+                name="productId"
+                placeholder="Mã sản phẩm (Product ID)"
+                value={orderForm.productId}
+                onChange={handleOrderFormChange}
+                className="w-full rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-600"
+                required
+              />
+              <div className="flex gap-2">
+                <label className="text-sm text-gray-700 flex items-center">Số lượng:</label>
+                <input
+                  type="number"
+                  name="quantity"
+                  min="1"
+                  value={orderForm.quantity}
+                  onChange={handleOrderFormChange}
+                  className="w-20 rounded border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-600"
+                  required
+                />
+              </div>
+
+              <div className="mt-6 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowOrderForm(false)}
+                  className="flex-1 rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 transition"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmittingOrder}
+                  className="flex-1 rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50 transition"
+                >
+                  {isSubmittingOrder ? 'Đang xử lý...' : 'Xác nhận'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
     </>
   )
 }
