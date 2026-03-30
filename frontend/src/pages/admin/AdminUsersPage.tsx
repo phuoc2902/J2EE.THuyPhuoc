@@ -10,10 +10,6 @@ export function AdminUsersPage() {
   const [editingUserId, setEditingUserId] = useState<string | null>(null)
   const [selectedRole, setSelectedRole] = useState<string>('')
 
-  useEffect(() => {
-    fetchUsers()
-  }, [])
-
   const fetchUsers = () => {
     setLoading(true)
     axiosInstance
@@ -22,6 +18,17 @@ export function AdminUsersPage() {
       .catch((err) => alert(getErrorMessage(err, 'Không thể tải user')))
       .finally(() => setLoading(false))
   }
+  
+  useEffect(() => {
+    let mounted = true
+    Promise.resolve().then(() => {
+      if (!mounted) return
+      fetchUsers()
+    })
+    return () => {
+      mounted = false
+    }
+  }, [])
 
   const handleEditRole = (user: UserResponse) => {
     setEditingUserId(user.id)

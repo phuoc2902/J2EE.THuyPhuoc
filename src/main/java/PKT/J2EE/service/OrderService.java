@@ -3,9 +3,11 @@ package PKT.J2EE.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import PKT.J2EE.dto.order.CheckoutRequest;
 import PKT.J2EE.exception.BadRequestException;
 import PKT.J2EE.exception.ResourceNotFoundException;
@@ -16,9 +18,11 @@ import PKT.J2EE.repository.ProductRepository;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class OrderService {
 	private final OrderRepository orderRepository;
 	private final ProductRepository productRepository;
+	private final SimpMessagingTemplate messagingTemplate;
 
 	public Order checkout(CheckoutRequest request) {
 		if (request.getItems() == null || request.getItems().isEmpty()) {
@@ -43,7 +47,7 @@ public class OrderService {
 					.build());
 		}
 
-		return orderRepository.save(Order.builder()
+		Order savedOrder = orderRepository.save(Order.builder()
 				.customerName(request.getCustomerName())
 				.phone(request.getPhone())
 				.address(request.getAddress())
@@ -51,6 +55,16 @@ public class OrderService {
 				.totalPrice(total)
 				.status("PENDING")
 				.build());
+
+		// Gửi thông báo WebSocket
+		try {
+			log.info("Sending WebSocket notification for new order: {}", savedOrder.getId());
+			messagingTemplate.convertAndSend("/topic/new-order", savedOrder);
+		} catch (Exception e) {
+			log.error("Failed to send WebSocket notification", e);
+		}
+
+		return savedOrder;
 	}
 
 	public List<Order> getAll() {

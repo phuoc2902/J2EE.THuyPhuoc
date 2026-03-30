@@ -12,11 +12,10 @@ export function CartPage() {
   const { items, removeItem, setQuantity, clear } = useCart()
 
   const [products, setProducts] = useState<Product[]>([])
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let mounted = true
-    setLoading(true)
     getAllProducts()
       .then((data) => {
         if (!mounted) return
@@ -96,16 +95,18 @@ export function CartPage() {
         ))}
       </div>
 
-      <div className="flex items-center justify-between rounded-xl border border-gray-200 bg-white p-4">
-        <div>
-          <div className="text-sm text-gray-600">Tổng cộng</div>
-          <div className="text-xl font-bold">{totalPrice.toLocaleString()} đ</div>
+      <div className="flex flex-col items-center justify-between gap-4 rounded-xl border border-gray-200 bg-white p-4 sm:flex-row">
+        <div className="text-center sm:text-left">
+          <div className="text-sm text-gray-600">Tổng cộng:</div>
+          <div className="text-xl font-bold text-purple-700 sm:text-2xl">
+            {totalPrice.toLocaleString()} đ
+          </div>
         </div>
         <button
-          className="rounded-lg bg-purple-600 px-5 py-2 font-semibold text-white hover:bg-purple-700"
+          className="w-full rounded-lg bg-purple-600 px-8 py-3 font-bold text-white hover:bg-purple-700 sm:w-auto"
           onClick={() => navigate('/checkout')}
         >
-          Tiến hành thanh toán
+          Tiếp tục thanh toán
         </button>
       </div>
     </div>

@@ -6,9 +6,6 @@ export const BACKEND_URL = API_BASE_URL.replace(/\/api$/, '')
 
 export const axiosInstance = axios.create({
   baseURL: API_BASE_URL,
-  headers: {
-    'ngrok-skip-browser-warning': 'true',
-  },
 })
 
 axiosInstance.interceptors.request.use((config) => {

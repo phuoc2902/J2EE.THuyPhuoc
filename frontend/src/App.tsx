@@ -3,7 +3,7 @@ import { RequireAdmin } from './routes/RequireAdmin'
 import { RequireAuth } from './routes/RequireAuth'
 
 import { Navbar } from './components/Navbar'
-import { ChatBot } from './components/ChatBot'
+import { NotificationListener } from './components/NotificationListener'
 
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
@@ -18,6 +18,7 @@ import { AdminUsersPage } from './pages/admin/AdminUsersPage'
 export default function App() {
   return (
     <div className="min-h-dvh bg-gray-50 text-gray-900">
+      <NotificationListener />
       <Navbar />
       <div className="mx-auto max-w-5xl p-6">
         <Routes>
@@ -38,9 +39,6 @@ export default function App() {
           </Route>
         </Routes>
       </div>
-      
-      {/* AI Chat Bot */}
-      <ChatBot />
     </div>
   )
 }

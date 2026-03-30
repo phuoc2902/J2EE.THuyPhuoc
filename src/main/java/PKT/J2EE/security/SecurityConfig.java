@@ -28,7 +28,7 @@ public class SecurityConfig {
 	@Bean
 	public CorsConfigurationSource corsConfigurationSource() {
 		CorsConfiguration config = new CorsConfiguration();
-		config.setAllowedOriginPatterns(List.of("http://localhost:5173", "https://*.ngrok-free.app", "https://*.ngrok-free.dev"));
+		config.setAllowedOriginPatterns(List.of("http://localhost:5173", "http://127.0.0.1:5173"));
 		config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
 		config.setAllowedHeaders(List.of("*"));
 		config.setAllowCredentials(true);
@@ -49,7 +49,9 @@ public class SecurityConfig {
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers("/", "/index.html", "/favicon.svg", "/icons.svg", "/assets/**", "/images/**").permitAll()
 						.requestMatchers("/api/auth/**").permitAll()
+						.requestMatchers("/ws/**").permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
+						.requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll()
 						.requestMatchers("/api/admin/**").hasRole("ADMIN")
 						.anyRequest().authenticated()
 				)

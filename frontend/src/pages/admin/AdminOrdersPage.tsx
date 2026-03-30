@@ -6,10 +6,9 @@ import type { Order } from '../../types'
 
 export function AdminOrdersPage() {
   const [orders, setOrders] = useState<Order[]>([])
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    setLoading(true)
     getAllOrdersAdmin()
       .then((data) => setOrders(data))
       .catch((err) => alert(getErrorMessage(err, 'Không thể tải đơn hàng')))

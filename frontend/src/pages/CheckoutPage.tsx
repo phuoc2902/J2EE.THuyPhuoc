@@ -13,7 +13,7 @@ export function CheckoutPage() {
   const { items, setQuantity, removeItem, clear } = useCart()
 
   const [products, setProducts] = useState<Product[]>([])
-  const [loadingProducts, setLoadingProducts] = useState(false)
+  const [loadingProducts, setLoadingProducts] = useState(true)
 
   const [customerName, setCustomerName] = useState('')
   const [phone, setPhone] = useState('')
@@ -23,7 +23,10 @@ export function CheckoutPage() {
   useEffect(() => {
     if (items.length === 0) return
     let mounted = true
-    setLoadingProducts(true)
+    Promise.resolve().then(() => {
+      if (!mounted) return
+      setLoadingProducts(true)
+    })
     getAllProducts()
       .then((data) => {
         if (!mounted) return

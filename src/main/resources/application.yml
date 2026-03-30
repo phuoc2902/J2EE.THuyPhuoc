@@ -16,7 +16,6 @@ spring:
 
 logging:
   level:
-    PKT.J2EE.service.GeminiService: DEBUG
     root: INFO
 
 pkt:
@@ -27,8 +26,4 @@ pkt:
   upload:
     dir: "uploads/"
 
-gemini:
-  api:
-    # Lấy API key từ: https://aistudio.google.com/app/apikeys
-    key: "AIzaSyCohp-POv84WL9xW_NQ1fEIvtPMz46J-zw"
     
